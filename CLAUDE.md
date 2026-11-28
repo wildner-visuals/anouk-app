@@ -7,11 +7,13 @@
 - Keine persönlichen Daten im Code (keine Fotos, keine echten Namen außer Login-Anzeige).
 
 ## Produkt
-- Familien-App für Pan und Tinkerbell über Tochter Anouk.
-- Monatsvideos: jeden 19. ein Video..
-- Gesicht der Woche: wöchentliches Foto (später Morph), Fotos auf dem Gerät (IndexedDB).
+- Familien-App für Pan und Tinkerbell über Tochter Anouk. Geburtstag wird in der App unter Mehr eingetragen, nie im Code.
+- Monatsvideos: jeden 19. ein Video (Monat 1 = erster Monat nach der Geburt).
+- Kalender rund um Anouk: Monatsvideo (bis zum 19., grob, nicht taggenau), Gesicht der Woche (bis Sonntag), Erinnerungen am Tag, abhakbar.
+- Keine Fotos in der App. Julius macht die Fotos und die Morph-Animation separat.
+- Vorwarnung: Pop-up, wenn etwas offen ist und die Frist in 3/5/7 Tagen liegt (einmal pro Tag und Typ, pro Gerät).
 - Ideen: Titel, Instagram-/Web-Link (nur http/https), Thema, Notiz, erledigt; Themen erweiterbar.
-- Backup als JSON (ohne Fotos).
+- Backup als JSON.
 
 ## Cloud & Login
 - Wie Haus-Cockpit: `cloud.js` (identische Kopie, Supabase Projekt "Familie", Tabelle `app_state`, Zeile `anouk`), Login Tinkerbell/Pan.

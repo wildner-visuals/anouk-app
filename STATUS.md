@@ -1,22 +1,27 @@
 # Status: Anouk-App
 
 ## Stand 28.11.2026
-- Version 1 gebaut: Start, Monate (Monatsvideo am 19.), Fotos (Gesicht der Woche), Ideen (Links, Themen), Mehr (Themen, Backup, Konto).
-- Getestet in lokaler Testkopie mit Login-Stub: Startseite, Monatsvideo speichern, Idee mit Instagram-Link (Link klickbar, javascript:-Links abgelehnt), Thema hinzufügen, Foto hochladen und verkleinern.
-- Nicht getestet: echter Login gegen Supabase, Sync zwischen beiden Konten, Service Worker (lokal nicht startbar, gleiches Verhalten bei Haus-Cockpit).
+- Version 2 (Service Worker v3): Kalender-Konzept statt Fotoapp. Tabs Start, Kalender, Ideen, Mehr.
+- Start: Monatsvideo (bis 19.) und Foto der Woche (bis Sonntag) abhakbar, Erinnerungen.
+- Kalender: Monatsraster, Monatsvideo am 19., Foto am Sonntag, Erinnerungs-Punkt; Tag antippen zum Abhaken und Eintragen.
+- Vorwarnung: Pop-up, wenn etwas offen ist und die Frist in 3, 5 oder 7 Tagen liegt (Einstellung in Mehr). Einmal pro Tag und Typ, pro Gerät.
+- Getestet in lokaler Testkopie mit Login-Stub: Pop-up, Abhaken, Erinnerung, Kalender mit Markierungen.
+- Nicht getestet: echter Login und Abgleich zwischen Pan und Tinkerbell; Service Worker lokal nicht startbar (wie bei Haus-Cockpit).
 
-## Stand 28.11.2026, Hilfe-Fenster
-- Support-Knopf oben rechts eingebaut (`hilfe.js` identische Kopie aus `Apps/_gemeinsam`, Name „Anouk“, Akzent #2b3a4a). Service-Worker-Cache auf v2 erhöht, `hilfe.js` im Cache.
-- Nur lokal: kein Push, kein GitHub-Repo. Nachrichten landen in `support_nachrichten` (Projekt Privat).
-- Nicht ausprobiert: Knopf im Browser (lokal nicht startbar, Login gegen Supabase fehlt).
+## Stand 28.11.2026, Datenschutz im Code
+- Geburtsdatum steht nicht mehr im Code. Es wird unter Mehr eingetragen und in `state.geburt` gespeichert (geht mit Backup und Abgleich mit). Ohne Eintrag: Hinweis auf der Startseite, keine Monatsvideos.
+- Login-Namen (Tinkerbell/Pan) stehen noch in `cloud.js`/`app.js` als Anzeige- und Login-Namen. Passwörter stehen nicht im Code.
+- Service Worker v4.
+- Noch nicht getestet: Eintragen im Browser, Backup mit Geburtstag.
+- Achtung: Der Verlauf des öffentlichen Repos enthält das Geburtsdatum noch in früheren Commits. Nur Löschen im Code hilft dort nicht.
 
 ## Entscheidungen
-- Fotos bleiben auf dem Gerät (IndexedDB, max. 1080 px, JPEG 85 %). Sie werden NICHT zwischen Pan und Tinkerbell synchronisiert und sind nicht im Backup. Grund: 18 Jahre Wochenfotos sprengen die Datenzeile.
-- Monate werden für 18 Jahre als Liste erzeugt (216 Monate).
-- Ideen-Themen Standard: Allgemein, Geburtstag, Weihnachten, Fotoideen, Videoideen.
+- Keine Fotos in der App. Julius macht Fotos und Morph-Animation separat.
+- Monatsvideo: gilt als gemacht, sobald es abgehakt ist. Der aktuelle Monat ist der früheste offene, höchstens einen Monat überfällig.
+- Pop-up nur beim Öffnen der App (kein Push). Overdue-Fälle bekommen kein Pop-up, nur einen Hinweis auf der Startseite.
 
 ## Offen
-- Julius entscheidet: Fotos über Supabase Storage synchronisieren (braucht einen Bucket im Projekt "Familie" mit Regeln für die zwei Konten). Vorschlag: ja, später.
-- Neuigkeiten-Fenster, Hilfe und Push-Erinnerung (19. des Monats, Wochenfoto) sind noch nicht eingebaut.
+- Julius: Soll ich eine Erinnerung als echte Benachrichtigung (Push) einbauen? Dafür braucht es die Push-Einrichtung wie bei den anderen Apps.
+- Neuigkeiten-Fenster für die Anouk-App.
 - Noch kein GitHub-Repo und keine Veröffentlichung. Erst nach Julius' OK.
-- Julius und Pan/Tinkerbell zum Testen auf dem iPhone (Home-Bildschirm).
+- Julius und Pan/Tinkerbell zum Testen auf dem iPhone.

@@ -107,3 +107,33 @@ details.jahr summary::-webkit-details-marker{display:none}
 /* Toast */
 #toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe) + 24px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
 #toast.show{opacity:1;transform:translateX(-50%)}
+
+/* Abhak-Karten */
+.card.s-soon{border-left:5px solid var(--gold)}
+.card.s-over{border-left:5px solid var(--red)}
+.pill.warn{background:#f6dedb;color:var(--red);font-weight:600}
+.rund{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);color:var(--green);font-size:20px;font-weight:700;display:grid;place-items:center}
+.rund.ok{background:var(--green-bg);border-color:var(--green)}
+.card.done .ct{text-decoration:none}
+.zeile{display:flex;gap:8px;align-items:center}
+.zeile input{flex:1}
+.zeile .btn{margin:0;width:auto;min-height:46px}
+.hint{font-size:14px}
+
+/* Kalender */
+.kopf{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:4px 0 10px;text-align:center}
+.kopf .btn{margin:0;width:44px;min-height:44px;padding:0;font-size:22px}
+.kopf b{font-size:18px}
+.kopf .sub{display:block;font-size:13px;color:var(--muted)}
+.raster{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wt{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.tag-zelle{aspect-ratio:1/1.05;border-radius:12px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 2px;font-size:15px}
+.tag-zelle.heute{outline:2px solid var(--gold);outline-offset:-2px}
+.marks{display:flex;gap:3px;justify-content:center;margin-top:auto;min-height:10px}
+.mk{display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}
+.mk.mv.ok,.mk.wo.ok{background:var(--green);border-color:var(--green)}
+.mk.mv.over,.mk.wo.over{border-color:var(--red);background:var(--red)}
+.mk.mv,.mk.wo{border-color:var(--gold)}
+.mk.erin{background:var(--gold);border-color:var(--gold)}
+.legende{font-size:12px;color:var(--muted);margin:10px 4px;line-height:2}
+.legende .mk{margin:0 3px 0 6px;vertical-align:middle}
