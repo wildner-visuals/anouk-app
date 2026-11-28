@@ -13,7 +13,7 @@
 - Login-Namen (Tinkerbell/Pan) stehen noch in `cloud.js`/`app.js` als Anzeige- und Login-Namen. Passwörter stehen nicht im Code.
 - Service Worker v4.
 - Noch nicht getestet: Eintragen im Browser, Backup mit Geburtstag.
-- Achtung: Der Verlauf des öffentlichen Repos enthält das Geburtsdatum noch in früheren Commits. Nur Löschen im Code hilft dort nicht.
+- Verlauf bereinigt (Julius, 28.11.2026): Das Geburtsdatum wurde aus allen Commits entfernt, Hauptzweig auf GitHub neu geschrieben. Die alten Commit-Hashes können bei GitHub noch eine Weile abrufbar sein, bis GitHub sie aufräumt.
 
 ## Entscheidungen
 - Keine Fotos in der App. Julius macht Fotos und Morph-Animation separat.
