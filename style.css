@@ -148,3 +148,59 @@ details.jahr summary::-webkit-details-marker{display:none}
 
 /* Hinweis bei Frist morgen/heute */
 .banner{background:#fff3d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.4}
+
+/* ---------- Gestaltung & Bewegung (9. Dezember 2026) ---------- */
+/* Alterskarte als Blickfang im Stil des Titelbilds */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#2b3a4a,#4a5f74);color:#fff;padding:20px 20px 18px;box-shadow:0 10px 24px -14px rgba(43,58,74,.8)}
+.hero .small{color:rgba(255,255,255,.78)}
+.hero::after{content:"";position:absolute;right:-26px;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;border:3px solid #e8b25e;opacity:.85;box-shadow:inset 0 0 0 34px rgba(232,178,94,.08)}
+.hero::before{content:"";position:absolute;right:25px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#e8b25e}
+.hero .big,.hero .small{position:relative;z-index:1;max-width:calc(100% - 110px)}
+.sec em{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--line);color:var(--text);font-size:12px;letter-spacing:0;vertical-align:1px}
+
+/* fehlende Bausteine: kleine Knöpfe, Auswahl, Löschen */
+.btn.small{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;padding:8px 14px;margin:0;font-size:15px;flex:none}
+#vorlagenBtn{margin:0 0 12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding:4px;border-radius:14px;background:var(--bg)}
+.seg button{min-height:44px;border-radius:11px;font-weight:600;color:var(--muted);transition:background-color .2s ease-out,color .2s ease-out,transform .15s ease-out}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.x{flex:none;width:44px;height:44px;border-radius:50%;color:var(--muted);font-size:22px;line-height:1}
+.x:active{background:var(--bg)}
+.themen button{min-width:32px;min-height:32px}
+@media(prefers-color-scheme:dark){.pill.warn{background:color-mix(in srgb,var(--red) 18%,transparent)}.banner{background:var(--gold-bg);color:#f6dfb4}}
+
+/* Tabbar: aktiver Reiter mit Hintergrund-Pille */
+.tabbar .ti{display:grid;place-items:center;padding:4px 16px;border-radius:999px;transition:background-color .25s ease-out,transform .15s ease-out}
+.tabbar button.on .ti{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.tabbar button:active .ti{transform:scale(.9)}
+
+/* Rückmeldung beim Tippen */
+.btn,.fchip,.card,.tag-zelle,#fab,.rund{transition:transform .15s ease-out,background-color .2s ease-out,border-color .2s ease-out,box-shadow .2s ease-out,color .2s ease-out}
+.btn:active:not(:disabled),.fchip:active,.tag-zelle:active,.seg button:active{transform:scale(.96)}
+.card[data-idee]:active,.card[data-tag]:active{transform:scale(.985)}
+#fab:active{transform:scale(.92)}
+.rund:active{transform:scale(.88)}
+
+/* Gestaffeltes Einblenden beim Reiterwechsel */
+#view.enter>*{animation:rise .3s ease-out both;animation-delay:calc(min(var(--i,0),10)*35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Erfolg beim Abhaken */
+.rund.ok{color:#fff;background:var(--green);border-color:var(--green)}
+.rund.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.5)}
+.card.flash{animation:flash .8s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* Sheet weich ein- und ausblenden */
+#sheet.open .backdrop{animation:fade .2s ease-out}
+#sheet.open .sheet{animation:up .26s cubic-bezier(.2,.8,.2,1)}
+#sheet.closing .backdrop{animation:fade .18s ease-in reverse forwards}
+#sheet.closing .sheet{animation:up .18s ease-in reverse forwards}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* Hinweis mit Rückgängig */
+#toast{display:flex;align-items:center;gap:14px;width:max-content;max-width:min(90vw,420px);transition:opacity .25s ease-out,transform .25s ease-out}
+#toast.has-action{pointer-events:auto;padding:6px 6px 6px 16px}
+#toast .t-act{background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg);font-weight:700;border-radius:10px;min-height:44px;padding:0 14px}

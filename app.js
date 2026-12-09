@@ -92,18 +92,49 @@ function aktuellesMonat() {
 
 /* ---------- Toast & Sheet ---------- */
 let toastTimer = null;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+function toast(msg, actLabel, actFn) {
+  const t = $('#toast'); t.textContent = msg;
+  t.classList.toggle('has-action', !!actFn);
+  if (actFn) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 't-act'; b.textContent = actLabel;
+    b.onclick = () => { t.classList.remove('show', 'has-action'); clearTimeout(toastTimer); actFn(); };
+    t.append(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show', 'has-action'), actFn ? 5000 : 2600);
 }
+const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sheetZu = null, sheetFokus = null;
 function openSheet(html, onOpen) {
+  clearTimeout(sheetZu);
+  if (!$('#sheet').classList.contains('open')) sheetFokus = document.activeElement;
   $('#sheetBody').innerHTML = html;
+  $('#sheet').classList.remove('closing');
   $('#sheet').classList.add('open');
   document.body.classList.add('noscroll');
   if (onOpen) onOpen($('#sheetBody'));
 }
-function closeSheet() { $('#sheet').classList.remove('open'); document.body.classList.remove('noscroll'); }
+function closeSheet() {
+  const sh = $('#sheet'); if (!sh.classList.contains('open')) return;
+  document.body.classList.remove('noscroll');
+  const fertig = () => { sh.classList.remove('open', 'closing'); };
+  if (ruhig()) fertig(); else { sh.classList.add('closing'); sheetZu = setTimeout(fertig, 180); }
+  if (sheetFokus && document.contains(sheetFokus)) sheetFokus.focus({ preventScroll: true });
+  sheetFokus = null;
+}
 $('#sheet .backdrop').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  // Strg/⌘ + Enter speichert im offenen Fenster
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && $('#sheet').classList.contains('open')) { const ok = $('#sheetBody .btn.primary'); if (ok) { e.preventDefault(); ok.click(); } }
+});
+/* Inhalte einer neuen Ansicht gestaffelt einblenden */
+function einblenden() {
+  const v = $('#view');
+  v.classList.remove('enter');
+  [...v.children].forEach((c, i) => c.style.setProperty('--i', i));
+  void v.offsetWidth; v.classList.add('enter');
+}
 
 /* ---------- Abhaken (Monatsvideo, Foto) ---------- */
 function monatUmschalten(m, datum) {
@@ -184,6 +215,7 @@ function go(t) {
   $('#fab').hidden = !['ideen', 'kalender'].includes(t);
   VIEWS[t]();
   window.scrollTo(0, 0);
+  einblenden();
 }
 document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 $('#fab').addEventListener('click', () => {
@@ -246,9 +278,19 @@ function renderHome() {
 
   $('#view').innerHTML = h;
   document.querySelectorAll('[data-abhaken]').forEach(c => c.querySelector('.rund').addEventListener('click', () => {
-    if (c.dataset.abhaken === 'monat') { const mm = aktuellesMonat(); if (mm) monatUmschalten(mm); }
-    else wocheUmschalten(sonntagVon(heute()));
+    const typ = c.dataset.abhaken;
+    const umschalten = typ === 'monat'
+      ? (() => { const mm = aktuellesMonat(); if (!mm) return null; const war = monatErledigt(mm); monatUmschalten(mm); return { war, zurueck: () => monatUmschalten(mm) }; })()
+      : (() => { const so = sonntagVon(heute()); const war = wocheErledigt(so); wocheUmschalten(so); return { war, zurueck: () => wocheUmschalten(so) }; })();
     renderHome();
+    if (!umschalten) return;
+    const name = typ === 'monat' ? 'Monatsvideo' : 'Foto der Woche';
+    if (!umschalten.war) {
+      const neu = document.querySelector('[data-abhaken="' + typ + '"]');
+      if (neu) { neu.classList.add('flash'); neu.querySelector('.rund').classList.add('pop'); }
+      if (navigator.vibrate) navigator.vibrate(12);
+      toast(name + ' abgehakt', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
+    } else toast(name + ' wieder offen', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
   }));
   document.querySelectorAll('[data-tag]').forEach(c => c.addEventListener('click', () => tagSheet(c.dataset.tag)));
   $('#neueErinnerung').addEventListener('click', () => erinnerungSheet(iso(heute())));
@@ -332,8 +374,11 @@ function tagSheet(k) {
         closeSheet(); go(tab);
       }));
       document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-        state.erinnerungen = state.erinnerungen.filter(e => e.id !== b.dataset.del);
+        const weg = state.erinnerungen.find(e => e.id === b.dataset.del);
+        if (!weg || !confirm('Diese Erinnerung löschen?')) return;
+        state.erinnerungen = state.erinnerungen.filter(e => e.id !== weg.id);
         save(); closeSheet(); go(tab);
+        toast('Erinnerung gelöscht', 'Rückgängig', () => { state.erinnerungen.push(weg); save(); go(tab); });
       }));
       $('#tagErin').onclick = () => erinnerungSheet(k);
       $('#tagZu').onclick = closeSheet;
@@ -421,8 +466,11 @@ function ideeSheet(id) {
       if ($('#iWeg')) $('#iWeg').onclick = () => {
         if (!confirm('Diese Idee löschen?')) return;
         state.ideen = state.ideen.filter(x => x.id !== id); save(); closeSheet(); renderIdeen();
+        toast('Idee gelöscht', 'Rückgängig', () => { state.ideen.push(i); save(); renderIdeen(); });
       };
       $('#iZu').onclick = closeSheet;
+      $('#iTitel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#iOk').click(); } });
+      if (!i) $('#iTitel').focus();
     });
 }
 
@@ -470,6 +518,7 @@ function renderMehr() {
     '<div class="panel"><h2>Konto</h2><p>' + esc(konto) + '</p><button class="btn danger" id="logoutBtn">Abmelden</button></div>';
 
   document.querySelectorAll('[data-vor]').forEach(b => b.addEventListener('click', () => { state.vorwarnTage = Number(b.dataset.vor); save(); renderMehr(); }));
+  $('#geburtInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#geburtOk').click(); });
   $('#geburtOk').onclick = () => {
     const v = $('#geburtInput').value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast('Bitte ein Datum wählen.'); return; }
