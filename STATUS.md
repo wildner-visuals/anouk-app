@@ -25,3 +25,9 @@
 - Neuigkeiten-Fenster für die Anouk-App.
 - Noch kein GitHub-Repo und keine Veröffentlichung. Erst nach Julius' OK.
 - Julius und Pan/Tinkerbell zum Testen auf dem iPhone.
+
+## Änderungen 09.12.2026
+- Ideen: Schalter „Erledigte ausblenden“ (nur für die aktuelle Sitzung).
+- Neuigkeiten-Fenster eingebaut (`news.js`, Schlüssel `anouk.news`). Erledigt: offener Punkt „Neuigkeiten-Fenster“.
+- Service Worker auf v8, `news.js` in der Cache-Liste.
+- Offen bleibt: Push-Erinnerung (wartet auf Julius), Repo und Veröffentlichung, Test auf dem iPhone.

@@ -167,7 +167,7 @@ function vorwarnungZeigen() {
 }
 
 /* ---------- Seiten ---------- */
-let tab = 'home', calM = null, ideenFilter = 'Alle';
+let tab = 'home', calM = null, ideenFilter = 'Alle', ideenErledigtAus = false;
 const TITEL = {
   home: ['Anouk', 'Was diese Woche und diesen Monat ansteht'],
   kalender: ['Kalender', 'Alles rund um Anouk'],
@@ -363,11 +363,13 @@ function bindIdeen() {
 function renderIdeen() {
   const themen = ['Alle', ...state.themen];
   let h = '<div class="chips">' + themen.map(t => '<button class="fchip' + (t === ideenFilter ? ' on' : '') + '" data-f="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
-  const liste = state.ideen.filter(i => ideenFilter === 'Alle' || i.thema === ideenFilter)
+  const liste = state.ideen.filter(i => (ideenFilter === 'Alle' || i.thema === ideenFilter) && !(ideenErledigtAus && i.erledigt))
     .sort((a, b) => Number(a.erledigt) - Number(b.erledigt) || b.datum.localeCompare(a.datum));
+  h += '<label class="ausblend"><input type="checkbox" id="erledigt-aus"' + (ideenErledigtAus ? ' checked' : '') + '> Erledigte ausblenden</label>';
   h += liste.length ? liste.map(ideeKarte).join('') : '<div class="empty"><div class="big">💡</div><p>Noch keine Ideen in diesem Thema.<br>Mit + eine Idee anlegen, auch mit einem Instagram-Link.</p></div>';
   $('#view').innerHTML = h;
   document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { ideenFilter = b.dataset.f; renderIdeen(); }));
+  $('#erledigt-aus').onchange = e => { ideenErledigtAus = e.target.checked; renderIdeen(); };
   bindIdeen();
 }
 function ideeSheet(id) {
