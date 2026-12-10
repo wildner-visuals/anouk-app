@@ -1,10 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-09-ideen-filter';
+  const NEWS_ID = '2026-12-09-planer';
   const TITLE = 'Neu in der Anouk-App';
   const NEWS = [
-    ['Erledigte ausblenden:', 'Bei den Ideen gibt es jetzt einen Schalter, mit dem erledigte Ideen verschwinden.'],
+    ['Rückblick:', 'Im Kalender stehen jetzt die letzten 12 Monate mit Haken fürs Monatsvideo.'],
+    ['Fristen-Hinweis:', 'Ist ein Monatsvideo oder Foto morgen oder heute fällig, steht oben ein Hinweis.'],
+    ['Ideen-Vorlagen:', 'Bei den Ideen gibt es Vorlagen für die Jahreszeit. Sie sind nur Text, ohne Fotos oder Videos.'],
   ];
   const KEY = 'anouk.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

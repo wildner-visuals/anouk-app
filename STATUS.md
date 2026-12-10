@@ -1,5 +1,10 @@
 # Status: Anouk-App
 
+## Stand 09.12.2026
+- Planer-Funktionen (nur Text, keine Fotos oder Videos, wegen Speicherplatz): Rückblick der letzten 12 Monate im Kalender, Hinweis oben bei Fristen morgen/heute, Ideen-Vorlagen je Jahreszeit.
+- Service Worker v9.
+- Offen: Test auf dem Handy.
+
 ## Stand 28.11.2026
 - Version 2 (Service Worker v3): Kalender-Konzept statt Fotoapp. Tabs Start, Kalender, Ideen, Mehr.
 - Start: Monatsvideo (bis 19.) und Foto der Woche (bis Sonntag) abhakbar, Erinnerungen.

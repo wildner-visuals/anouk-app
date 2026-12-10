@@ -205,6 +205,16 @@ function renderHome() {
   const heroSub = GEBURT ? 'seit dem ' + deDate(state.geburt) : 'Trag ihn unter Mehr ein';
   let h = '<div class="hero"><div class="big">' + esc(heroText) + '</div><div class="small">' + esc(heroSub) + '</div></div>';
 
+  /* Hinweis: Frist morgen oder heute, unabhängig von der Vorwarnung */
+  const hinweise = [];
+  const mFrist = aktuellesMonat();
+  if (mFrist && !monatErledigt(mFrist) && tageBis(mFrist.d) >= 0 && tageBis(mFrist.d) <= 1)
+    hinweise.push('Monatsvideo ' + (tageBis(mFrist.d) === 0 ? 'heute' : 'morgen') + ' fällig (bis ' + kurzDatum(mFrist.d) + ').');
+  const soFrist = sonntagVon(t);
+  if (!wocheErledigt(soFrist) && tageBis(soFrist) >= 0 && tageBis(soFrist) <= 1)
+    hinweise.push('Foto der Woche ' + (tageBis(soFrist) === 0 ? 'heute' : 'morgen') + ' fällig (bis Sonntag, ' + kurzDatum(soFrist) + ').');
+  if (hinweise.length) h += '<div class="banner">' + hinweise.map(esc).join('<br>') + '</div>';
+
   /* Monatsvideo */
   h += '<div class="sec">Monatsvideo</div>';
   const m = aktuellesMonat();
@@ -282,6 +292,16 @@ function renderKalender() {
   }
   h += '</div>';
   h += '<p class="legende"><i class="mk mv ok"></i> Monatsvideo gemacht <i class="mk mv"></i> offen · <i class="mk wo ok"></i> Foto gemacht <i class="mk wo over"></i> fehlt · <i class="mk erin"></i> Erinnerung</p>';
+
+  /* Rückblick: die letzten 12 Monate mit Stand des Monatsvideos (nur Haken, keine Medien) */
+  h += '<div class="sec">Rückblick</div>';
+  const rueck = monatsListe().filter(x => x.d <= t).reverse().slice(0, 12);
+  h += rueck.length ? rueck.map(x => {
+    const ok = monatErledigt(x), v = state.monate[monatKey(x.d)];
+    return '<div class="card' + (ok ? ' done' : '') + '"><div class="cbody"><div class="ct">Monat ' + x.n + ' · ' + kurzDatum(x.d) + ' ' + x.d.getFullYear() + '</div>' +
+      '<div class="cm">' + (ok ? 'Video gemacht am ' + deDate(v.datum) : 'Video fehlt') + '</div></div>' +
+      '<span class="pill ' + (ok ? 'ok' : 'warn') + '">' + (ok ? 'gemacht' : 'offen') + '</span></div>';
+  }).join('') : '<p class="hint">Mit dem Geburtstag unter Mehr erscheint hier der Rückblick.</p>';
   $('#view').innerHTML = h;
   $('#calZurueck').onclick = () => { calM = new Date(jahr, mon - 1, 1); renderKalender(); };
   $('#calVor').onclick = () => { calM = new Date(jahr, mon + 1, 1); renderKalender(); };
@@ -366,10 +386,12 @@ function renderIdeen() {
   const liste = state.ideen.filter(i => (ideenFilter === 'Alle' || i.thema === ideenFilter) && !(ideenErledigtAus && i.erledigt))
     .sort((a, b) => Number(a.erledigt) - Number(b.erledigt) || b.datum.localeCompare(a.datum));
   h += '<label class="ausblend"><input type="checkbox" id="erledigt-aus"' + (ideenErledigtAus ? ' checked' : '') + '> Erledigte ausblenden</label>';
+  h += '<button class="btn small" id="vorlagenBtn">Vorlagen für diese Jahreszeit</button>';
   h += liste.length ? liste.map(ideeKarte).join('') : '<div class="empty"><div class="big">💡</div><p>Noch keine Ideen in diesem Thema.<br>Mit + eine Idee anlegen, auch mit einem Instagram-Link.</p></div>';
   $('#view').innerHTML = h;
   document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { ideenFilter = b.dataset.f; renderIdeen(); }));
   $('#erledigt-aus').onchange = e => { ideenErledigtAus = e.target.checked; renderIdeen(); };
+  $('#vorlagenBtn').onclick = vorlagenSheet;
   bindIdeen();
 }
 function ideeSheet(id) {
@@ -401,6 +423,34 @@ function ideeSheet(id) {
         state.ideen = state.ideen.filter(x => x.id !== id); save(); closeSheet(); renderIdeen();
       };
       $('#iZu').onclick = closeSheet;
+    });
+}
+
+/* Ideen-Vorlagen: nur Text, ohne Links, je Jahreszeit. Nichts davon ist ein Foto oder Video. */
+const VORLAGEN = {
+  winter:   [['Foto am Ofen oder Kamin', 'Fotoideen'], ['Schneespaziergang als Video', 'Videoideen'], ['Kuscheldecke-Foto', 'Fotoideen'], ['Erste Mütze, erster Handschuh', 'Fotoideen']],
+  fruehling:[['Erste Blüte im Garten', 'Fotoideen'], ['Gang über den Spielplatz', 'Videoideen'], ['Barfuß im Gras', 'Fotoideen'], ['Regenstiefel-Video', 'Videoideen']],
+  sommer:   [['Planschen im Garten', 'Videoideen'], ['Eis-Foto', 'Fotoideen'], ['Sonnenhut-Porträt', 'Fotoideen'], ['Abend am Wasser', 'Videoideen']],
+  herbst:   [['Laub-Haufen-Video', 'Videoideen'], ['Kastanien sammeln', 'Fotoideen'], ['Drachen steigen lassen', 'Videoideen'], ['Gummistiefel in Pfützen', 'Fotoideen']]
+};
+const JAHRESZEIT = { winter: 'Winter', fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
+function jahreszeit() { const m = heute().getMonth(); return (m === 11 || m <= 1) ? 'winter' : m <= 4 ? 'fruehling' : m <= 7 ? 'sommer' : 'herbst'; }
+function vorlagenSheet() {
+  const j = jahreszeit(), liste = VORLAGEN[j];
+  openSheet(
+    '<h2>Vorlagen · ' + JAHRESZEIT[j] + '</h2>' +
+    '<p class="hint" style="font-size:15px">Nur Ideen zum Abhaken, ohne Link. Mit „übernehmen“ landen sie in deiner Liste.</p>' +
+    liste.map((v, n) => '<div class="card"><div class="cbody"><div class="ct">' + esc(v[0]) + '</div><div class="cm">' + esc(v[1]) + '</div></div>' +
+      '<button class="btn small primary" data-vt="' + n + '">übernehmen</button></div>').join('') +
+    '<button class="btn" id="vtZu">Schließen</button>',
+    () => {
+      document.querySelectorAll('[data-vt]').forEach(b => b.addEventListener('click', () => {
+        const v = liste[Number(b.dataset.vt)];
+        const thema = state.themen.includes(v[1]) ? v[1] : state.themen[0];
+        state.ideen.push({ id: uid(), datum: iso(heute()), von: nameVon(window.Cloud && Cloud.user()), titel: v[0], url: '', thema, notiz: '', erledigt: false });
+        save(); b.textContent = 'übernommen'; b.disabled = true; toast('Idee übernommen');
+      }));
+      $('#vtZu').onclick = () => { closeSheet(); renderIdeen(); };
     });
 }
 

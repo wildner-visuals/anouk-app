@@ -145,3 +145,6 @@ details.jahr summary::-webkit-details-marker{display:none}
 /* Schalter „Erledigte ausblenden“ bei den Ideen */
 .ausblend{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--muted)}
 .ausblend input{width:auto;margin:0}
+
+/* Hinweis bei Frist morgen/heute */
+.banner{background:#fff3d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.4}
