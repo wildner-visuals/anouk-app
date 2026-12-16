@@ -36,3 +36,11 @@
 - Neuigkeiten-Fenster eingebaut (`news.js`, Schlüssel `anouk.news`). Erledigt: offener Punkt „Neuigkeiten-Fenster“.
 - Service Worker auf v8, `news.js` in der Cache-Liste.
 - Offen bleibt: Push-Erinnerung (wartet auf Julius), Repo und Veröffentlichung, Test auf dem iPhone.
+
+## Änderungen 17.12.2026
+- Neuer Bereich „Wachsen“ (`wachsen.js`): U1 bis U9 mit Zeitraum und Toleranzgrenze, Impftermine bis 6 Jahre, Termin und Notiz je Eintrag, Handy-Kalender (`kalender.js`), Meilensteine mit Alter.
+- Quellen: Kinder-Richtlinie des G-BA § 2 (in Kraft seit 20.08.2026), STIKO-Impfkalender 2026 (Epid. Bulletin 4/2026, Tabelle 1). Warum amtlich: ältere Übersichten im Netz haben teils andere Werte. Bei neuem STIKO-Kalender (jeden Januar) `wachsen.js` prüfen.
+- Verstrichene Zeiträume stehen neutral unter „Schon gewesen?“, nicht rot. Warum: Beim ersten Öffnen wären sonst viele längst erledigte Termine als Fehler markiert.
+- Bewusst ohne Altersangaben bei den Meilensteinen. Warum: Vergleichswerte verunsichern und ersetzen keinen Arzt.
+- Erledigt: Repo und Veröffentlichung (live), Neuigkeiten-Fenster. Service Worker v11.
+- Offen: Push-Erinnerung (ersetzt durch Handy-Kalender, solange Julius nichts anderes sagt), Test auf dem iPhone.

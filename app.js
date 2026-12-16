@@ -19,6 +19,8 @@ function norm(s) {
     ideen: Array.isArray(s.ideen) ? s.ideen : [],                      // { id, titel, url, thema, notiz, erledigt, von, datum }
     themen: Array.isArray(s.themen) && s.themen.length ? s.themen : THEMEN_STD.slice(),
     vorwarnTage: [3, 5, 7].includes(s.vorwarnTage) ? s.vorwarnTage : 5,
+    vorsorge: s.vorsorge && typeof s.vorsorge === 'object' && !Array.isArray(s.vorsorge) ? s.vorsorge : {},   // 'u6' -> { datum, termin, zeit, notiz, dosen }, siehe wachsen.js
+    meilensteine: (Array.isArray(s.meilensteine) ? s.meilensteine : []).filter(m => m && m.titel && /^\d{4}-\d{2}-\d{2}$/.test(m.datum || '')),   // { id, titel, datum, notiz }
     geburt: /^\d{4}-\d{2}-\d{2}$/.test(s.geburt || '') ? s.geburt : ''   // 'JJJJ-MM-TT', bleibt leer bis eingetragen
   };
 }
@@ -202,18 +204,20 @@ let tab = 'home', calM = null, ideenFilter = 'Alle', ideenErledigtAus = false;
 const TITEL = {
   home: ['Anouk', 'Was diese Woche und diesen Monat ansteht'],
   kalender: ['Kalender', 'Alles rund um Anouk'],
+  wachsen: ['Wachsen', 'Vorsorge, Impfungen und erste Male'],
   ideen: ['Ideen', 'Für Feste, Fotos und Videos'],
   mehr: ['Mehr', 'Themen, Backup, Konto']
 };
-const VIEWS = { home: renderHome, kalender: renderKalender, ideen: renderIdeen, mehr: renderMehr };
+const VIEWS = { home: renderHome, kalender: renderKalender, wachsen: renderWachsen, ideen: renderIdeen, mehr: renderMehr };
 
-function go(t) {
+function go(t, bleib) {
   tab = t;
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#title').textContent = TITEL[t][0];
   $('#subtitle').textContent = TITEL[t][1];
   $('#fab').hidden = !['ideen', 'kalender'].includes(t);
   VIEWS[t]();
+  if (bleib) return;   // nach dem Speichern an derselben Stelle bleiben
   window.scrollTo(0, 0);
   einblenden();
 }
@@ -221,6 +225,7 @@ document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('cli
 $('#fab').addEventListener('click', () => {
   if (tab === 'ideen') ideeSheet(null);
   if (tab === 'kalender') erinnerungSheet(iso(heute()));
+  if (tab === 'wachsen') meilenSheet(null);
 });
 
 /* Startseite: die zwei Abhak-Karten, Erinnerungen */
@@ -252,7 +257,7 @@ function renderHome() {
   const m = aktuellesMonat();
   if (m) {
     const ok = monatErledigt(m), left = tageBis(m.d), v = state.monate[monatKey(m.d)];
-    let pill, klasse = '', unter = 'Monat ' + m.n + ' · bis ' + kurzDatum(m.d) + ' ' + (m.d.getMonth() === t.getMonth() ? '' : '');
+    let pill, klasse = '', unter = 'Monat ' + m.n + ' · bis ' + kurzDatum(m.d);
     if (ok) { pill = 'erledigt ' + kurzDatum(new Date(v.datum + 'T00:00')); unter = 'Monat ' + m.n + ' · bis ' + kurzDatum(m.d); }
     else if (left < 0) { pill = 'überfällig'; klasse = 's-over'; unter = 'Monat ' + m.n + ' · war bis ' + kurzDatum(m.d) + ' · einfach abhaken, wenn es doch geklappt hat'; }
     else if (left === 0) { pill = 'heute'; klasse = 's-soon'; }
@@ -268,6 +273,10 @@ function renderHome() {
   const wKlasse = !okW && leftW <= state.vorwarnTage ? 's-soon' : '';
   const wPill = okW ? 'gemacht' : (leftW === 0 ? 'heute' : 'noch ' + leftW + (leftW === 1 ? ' Tag' : ' Tage'));
   h += karteAbhaken({ typ: 'woche', klasse: wKlasse, ok: okW, label: 'Foto', titel: 'Foto dieser Woche', untertitel: 'bis Sonntag, ' + kurzDatum(so), pill: wPill, pillKlasse: okW ? 'ok' : '' });
+
+  /* Vorsorge: der nächste Termin */
+  const vs = naechsteVorsorge();
+  if (vs) h += '<div class="sec">Nächste Vorsorge</div>' + vorsorgeKarte(vs);
 
   /* Erinnerungen */
   h += '<div class="sec">Erinnerungen <em>' + state.erinnerungen.length + '</em></div>';
@@ -292,6 +301,7 @@ function renderHome() {
       toast(name + ' abgehakt', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
     } else toast(name + ' wieder offen', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
   }));
+  bindVorsorge();
   document.querySelectorAll('[data-tag]').forEach(c => c.addEventListener('click', () => tagSheet(c.dataset.tag)));
   $('#neueErinnerung').addEventListener('click', () => erinnerungSheet(iso(heute())));
 }
@@ -304,7 +314,8 @@ function renderKalender() {
   const erstTag = new Date(jahr, mon, 1), tage = new Date(jahr, mon + 1, 0).getDate();
   const offset = (erstTag.getDay() + 6) % 7;
   const monatNr = monatsListe().find(x => x.d.getFullYear() === jahr && x.d.getMonth() === mon);
-  const erinnerungTage = new Set(state.erinnerungen.map(e => e.datum));
+  const erinnerungTage = new Set([...state.erinnerungen, ...state.meilensteine].map(e => e.datum));
+  const terminTage = new Set(Object.values(state.vorsorge).map(e => e.termin).filter(Boolean));
   const namen = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
   let h = '<div class="kopf"><button class="btn small" id="calZurueck" aria-label="Vormonat">‹</button>' +
@@ -329,11 +340,12 @@ function renderKalender() {
       else if (d < t) marks += '<i class="mk wo over" title="Foto fehlt"></i>';
       else marks += '<i class="mk wo" title="Foto"></i>';
     }
+    if (terminTage.has(k)) marks += '<i class="mk arzt" title="Vorsorgetermin"></i>';
     if (erinnerungTage.has(k)) marks += '<i class="mk erin" title="Erinnerung"></i>';
     h += '<button class="tag-zelle' + (istHeute ? ' heute' : '') + '" data-tag="' + k + '"><span>' + day + '</span><span class="marks">' + marks + '</span></button>';
   }
   h += '</div>';
-  h += '<p class="legende"><i class="mk mv ok"></i> Monatsvideo gemacht <i class="mk mv"></i> offen · <i class="mk wo ok"></i> Foto gemacht <i class="mk wo over"></i> fehlt · <i class="mk erin"></i> Erinnerung</p>';
+  h += '<p class="legende"><i class="mk mv ok"></i> Monatsvideo gemacht <i class="mk mv"></i> offen · <i class="mk wo ok"></i> Foto gemacht <i class="mk wo over"></i> fehlt · <i class="mk erin"></i> Erinnerung · <i class="mk arzt"></i> Vorsorge</p>';
 
   /* Rückblick: die letzten 12 Monate mit Stand des Monatsvideos (nur Haken, keine Medien) */
   h += '<div class="sec">Rückblick</div>';
@@ -342,7 +354,7 @@ function renderKalender() {
     const ok = monatErledigt(x), v = state.monate[monatKey(x.d)];
     return '<div class="card' + (ok ? ' done' : '') + '"><div class="cbody"><div class="ct">Monat ' + x.n + ' · ' + kurzDatum(x.d) + ' ' + x.d.getFullYear() + '</div>' +
       '<div class="cm">' + (ok ? 'Video gemacht am ' + deDate(v.datum) : 'Video fehlt') + '</div></div>' +
-      '<span class="pill ' + (ok ? 'ok' : 'warn') + '">' + (ok ? 'gemacht' : 'offen') + '</span></div>';
+      '<span class="pill ' + (ok ? 'ok' : '') + '">' + (ok ? 'gemacht' : 'offen') + '</span></div>';
   }).join('') : '<p class="hint">Mit dem Geburtstag unter Mehr erscheint hier der Rückblick.</p>';
   $('#view').innerHTML = h;
   $('#calZurueck').onclick = () => { calM = new Date(jahr, mon - 1, 1); renderKalender(); };
@@ -359,11 +371,13 @@ function tagSheet(k) {
     if (mm) zeilen.push(abhakZeile('monat', mm.n, monatErledigt(mm), 'Monatsvideo (Monat ' + mm.n + ')'));
   }
   if (d.getDay() === 0 && GEBURT && d >= GEBURT) zeilen.push(abhakZeile('woche', 0, wocheErledigt(d), 'Foto dieser Woche'));
+  const termine = vorsorgeListe().filter(v => eintrag(v.id).termin === k).map(vorsorgeKarte).join('');
+  const erste = state.meilensteine.filter(m => m.datum === k).map(m => '<div class="card"><div class="cbody"><div class="ct">' + esc(m.titel) + '</div><div class="cm">Meilenstein</div></div></div>').join('');
   const eintraege = state.erinnerungen.filter(e => e.datum === k);
   const erin = eintraege.map(e => '<div class="card"><div class="cbody"><div class="ct">' + esc(e.text) + '</div></div><button class="x" data-del="' + e.id + '" aria-label="Löschen">×</button></div>').join('');
   openSheet(
     '<h2>' + WOCHENTAGE[d.getDay()] + ', ' + deDate(k) + '</h2>' +
-    (zeilen.length ? zeilen.join('') : '') +
+    zeilen.join('') + termine + erste +
     '<div class="sec">Erinnerungen</div>' + (erin || '<p class="hint">Keine an diesem Tag.</p>') +
     '<button class="btn primary" id="tagErin">Erinnerung an diesen Tag</button>' +
     '<button class="btn" id="tagZu">Schließen</button>',
@@ -380,6 +394,7 @@ function tagSheet(k) {
         save(); closeSheet(); go(tab);
         toast('Erinnerung gelöscht', 'Rückgängig', () => { state.erinnerungen.push(weg); save(); go(tab); });
       }));
+      bindVorsorge();
       $('#tagErin').onclick = () => erinnerungSheet(k);
       $('#tagZu').onclick = closeSheet;
     });
@@ -506,14 +521,14 @@ function vorlagenSheet() {
 function renderMehr() {
   const konto = window.Cloud && Cloud.user() ? nameVon(Cloud.user()) + ' (' + Cloud.user() + ')' : 'nicht angemeldet';
   $('#view').innerHTML =
-    '<div class="panel"><h2>Geburtstag</h2><p>Grundlage für Monatsvideo und Erinnerungen. Wird mit dem Abgleich für beide übernommen.</p>' +
+    '<div class="panel"><h2>Geburtstag</h2><p>Grundlage für Monatsvideo, Vorsorge und Impftermine. Wird mit dem Abgleich für beide übernommen.</p>' +
     '<label class="f" for="geburtInput">Geburtstag</label><div class="zeile"><input id="geburtInput" type="date" value="' + esc(state.geburt) + '"><button class="btn primary small" id="geburtOk">Speichern</button></div></div>' +
     '<div class="panel"><h2>Vorwarnung</h2><p>Wie viele Tage vorher das Pop-up kommt, wenn etwas noch offen ist.</p>' +
     '<div class="seg">' + [3, 5, 7].map(n => '<button data-vor="' + n + '" class="' + (state.vorwarnTage === n ? 'on' : '') + '">' + n + ' Tage</button>').join('') + '</div></div>' +
     '<div class="panel"><h2>Themen für Ideen</h2>' +
     '<div class="themen">' + state.themen.map(t => '<span>' + esc(t) + (state.themen.length > 1 ? '<button data-thema="' + esc(t) + '" aria-label="' + esc(t) + ' entfernen">×</button>' : '') + '</span>').join('') + '</div>' +
     '<label class="f" for="neuesThema">Neues Thema</label><div class="zeile"><input id="neuesThema" placeholder="z. B. Ostern"><button class="btn primary small" id="themaOk">Hinzufügen</button></div></div>' +
-    '<div class="panel"><h2>Backup</h2><p>Datei mit Monatsvideos, Fotos-Haken, Erinnerungen, Ideen und Themen.</p>' +
+    '<div class="panel"><h2>Backup</h2><p>Datei mit allen Haken, Vorsorgeterminen, Meilensteinen, Erinnerungen und Ideen.</p>' +
     '<button class="btn" id="exportBtn">Backup speichern</button><label class="btn" style="cursor:pointer">Backup einlesen<input type="file" id="importFile" accept="application/json" hidden></label></div>' +
     '<div class="panel"><h2>Konto</h2><p>' + esc(konto) + '</p><button class="btn danger" id="logoutBtn">Abmelden</button></div>';
 
@@ -561,4 +576,3 @@ function renderMehr() {
 go('home');
 vorwarnungZeigen();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vorwarnungZeigen(); });
-if ('serviceWorker' in navigator) { /* registriert in index.html */ }

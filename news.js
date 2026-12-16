@@ -1,12 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-09-bewegung';
+  const NEWS_ID = '2026-12-17-wachsen';
   const TITLE = 'Neu in der Anouk-App';
   const NEWS = [
-    ['Abhaken mit Gefühl:', 'Der Haken federt kurz, die Karte leuchtet grün. Im Hinweis unten nimmst du es mit „Rückgängig“ sofort zurück.'],
-    ['Sicherer löschen:', 'Erinnerungen fragen jetzt vor dem Löschen nach; gelöschte Ideen und Erinnerungen lassen sich ein paar Sekunden lang wiederholen.'],
-    ['Aufgeräumt:', 'Neue Alterskarte, Reiter mit Markierung, Vorwarnung als Schalter mit 3/5/7 Tagen, weiche Übergänge beim Wechseln.'],
+    ['Vorsorge und Impfungen:', 'Im neuen Bereich „Wachsen“ stehen alle U-Untersuchungen und Impftermine, ausgerechnet aus dem Geburtstag. Termin eintragen, abhaken und in den Handy-Kalender legen.'],
+    ['Meilensteine:', 'Erster Zahn, erste Schritte, erstes Wort: mit Datum festhalten, das Alter rechnet die App dazu.'],
+    ['Im Kalender sichtbar:', 'Vorsorgetermine und Meilensteine tauchen auch im Kalender auf, der nächste Termin auf der Startseite.'],
   ];
   const KEY = 'anouk.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
