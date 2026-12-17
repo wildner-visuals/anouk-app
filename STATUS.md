@@ -1,5 +1,10 @@
 # Status: Anouk-App
 
+## Stand 17.12.2026
+- Ideen: neues Feld „Gewünscht bis (Foto machen oder haben)“ (optionales Datum). Wird auf der Idee-Karte als „Gewünscht bis … “ angezeigt.
+- Service Worker v13.
+- Offen: Test auf dem Handy.
+
 ## Stand 09.12.2026
 - Planer-Funktionen (nur Text, keine Fotos oder Videos, wegen Speicherplatz): Rückblick der letzten 12 Monate im Kalender, Hinweis oben bei Fristen morgen/heute, Ideen-Vorlagen je Jahreszeit.
 - Service Worker v9.

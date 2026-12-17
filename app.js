@@ -431,8 +431,13 @@ function ideeKarte(i) {
     '<div class="ct">' + esc(i.titel) + '</div>' +
     '<div class="cm"><span class="tag">' + esc(i.thema) + '</span>' + (i.von ? esc(i.von) : '') + (i.erledigt ? ' · umgesetzt' : '') + '</div>' +
     (link ? '<div class="cm"><a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" data-link>' + esc(hostVon(link) || 'Link öffnen') + ' ↗</a></div>' : '') +
+    (i.bis ? '<div class="cm">Gewünscht bis ' + esc(fmtBis(i.bis)) + '</div>' : '') +
     (i.notiz ? '<div class="cm">' + esc(i.notiz) + '</div>' : '') +
     '</div></div>';
+}
+function fmtBis(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 function bindIdeen() {
   document.querySelectorAll('[data-idee]').forEach(c => c.addEventListener('click', ev => {
@@ -462,6 +467,7 @@ function ideeSheet(id) {
     '<label class="f" for="iTitel">Titel</label><input id="iTitel" placeholder="z. B. Weihnachtsfoto am Ofen" value="' + esc(i ? i.titel : '') + '">' +
     '<label class="f" for="iUrl">Link (Instagram, TikTok, Pinterest …)</label><input id="iUrl" type="url" inputmode="url" placeholder="https://…" value="' + esc(i ? i.url : '') + '">' +
     '<label class="f" for="iThema">Thema</label><select id="iThema">' + themaOpt + '</select>' +
+    '<label class="f" for="iBis">Gewünscht bis (Foto machen oder haben)</label><input id="iBis" type="date" value="' + esc(i && i.bis ? i.bis : '') + '">' +
     '<label class="f" for="iNotiz">Notiz</label><textarea id="iNotiz">' + esc(i ? i.notiz : '') + '</textarea>' +
     (i ? '<label class="f"><input type="checkbox" id="iErledigt" style="width:auto;min-height:0;margin-right:8px"' + (i.erledigt ? ' checked' : '') + '>umgesetzt</label>' : '') +
     '<button class="btn primary" id="iOk">Speichern</button>' +
@@ -473,7 +479,7 @@ function ideeSheet(id) {
         if (url && !sicherUrl(url)) { toast('Bitte einen Link mit https:// eingeben.'); return; }
         const titel = $('#iTitel').value.trim() || (url ? 'Idee von ' + hostVon(sicherUrl(url)) : '');
         if (!titel) { toast('Bitte einen Titel eingeben.'); return; }
-        const daten = { titel, url: sicherUrl(url), thema: $('#iThema').value, notiz: $('#iNotiz').value.trim(), erledigt: i ? $('#iErledigt').checked : false };
+        const daten = { titel, url: sicherUrl(url), thema: $('#iThema').value, notiz: $('#iNotiz').value.trim(), bis: $('#iBis').value || '', erledigt: i ? $('#iErledigt').checked : false };
         if (i) Object.assign(i, daten);
         else state.ideen.push({ id: uid(), datum: iso(heute()), von: nameVon(window.Cloud && Cloud.user()), ...daten });
         save(); closeSheet(); renderIdeen(); toast('Idee gespeichert');
