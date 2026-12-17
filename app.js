@@ -154,9 +154,23 @@ function wocheUmschalten(so, datum) {
 /* Tag für Abhaken: nie in der Zukunft */
 const bisHeute = d => (d > heute() ? heute() : d);
 
+/* ---------- Ideen mit Datum (gelten wie Termine: Startseite, Kalender, Vorwarnung) ---------- */
+function ideenMitDatum() {
+  return state.ideen.filter(i => i.bis && !i.erledigt).sort((a, b) => a.bis.localeCompare(b.bis));
+}
+function ideeDatumKarte(i) {
+  const left = tageBis(new Date(i.bis + 'T00:00'));
+  const klasse = left < 0 ? 's-over' : (left <= state.vorwarnTage ? 's-soon' : '');
+  const pill = left < 0 ? 'überfällig' : (left === 0 ? 'heute' : 'noch ' + left + (left === 1 ? ' Tag' : ' Tage'));
+  return '<div class="card ' + klasse + '" data-idee-abh="' + i.id + '"><button class="rund" aria-label="' + esc(i.titel) + ' abhaken"></button>' +
+    '<div class="cbody"><div class="ct">' + esc(i.titel) + '</div><div class="cm">Gewünscht bis ' + esc(fmtBis(i.bis)) + '</div></div>' +
+    '<span class="pill ' + (left < 0 ? 'warn' : '') + '">' + pill + '</span></div>';
+}
+
 /* ---------- Vorwarnung (Pop-up) ---------- */
 function vorwarnungen() {
   const t = heute(), tage = state.vorwarnTage, out = [];
+  ideenMitDatum().forEach(i => { const l = tageBis(new Date(i.bis + 'T00:00')); if (l >= 0 && l <= tage) out.push({ typ: 'idee', idee: i, left: l }); });
   const m = aktuellesMonat();
   if (m && !monatErledigt(m)) {
     const left = tageBis(m.d);
@@ -176,6 +190,18 @@ function vorwarnungZeigen() {
   const gesehenNeu = { ...gesehen, [v.typ]: heuteIso };
   try { localStorage.setItem(POPUP_KEY, JSON.stringify(gesehenNeu)); } catch (e) { /* egal */ }
   const tage = v.left === 0 ? 'Heute ist der letzte Tag.' : 'Nur noch ' + v.left + (v.left === 1 ? ' Tag' : ' Tage') + '.';
+  if (v.typ === 'idee') {
+    openSheet(
+      '<h2>Idee mit Datum</h2>' +
+      '<p class="hint" style="font-size:16px;color:var(--text)">' + tage + ' „' + esc(v.idee.titel) + '“ gewünscht bis ' + esc(fmtBis(v.idee.bis)) + '.</p>' +
+      '<button class="btn primary" id="pOk">Erledigt</button>' +
+      '<button class="btn" id="pZu">Später</button>',
+      () => {
+        $('#pOk').onclick = () => { v.idee.erledigt = true; save(); closeSheet(); go(tab); toast('Idee abgehakt'); };
+        $('#pZu').onclick = closeSheet;
+      });
+    return;
+  }
   if (v.typ === 'monat') {
     openSheet(
       '<h2>Monatsvideo</h2>' +
@@ -274,6 +300,10 @@ function renderHome() {
   const wPill = okW ? 'gemacht' : (leftW === 0 ? 'heute' : 'noch ' + leftW + (leftW === 1 ? ' Tag' : ' Tage'));
   h += karteAbhaken({ typ: 'woche', klasse: wKlasse, ok: okW, label: 'Foto', titel: 'Foto dieser Woche', untertitel: 'bis Sonntag, ' + kurzDatum(so), pill: wPill, pillKlasse: okW ? 'ok' : '' });
 
+  /* Ideen mit Datum */
+  const ideenDatum = ideenMitDatum();
+  if (ideenDatum.length) h += '<div class="sec">Ideen mit Datum <em>' + ideenDatum.length + '</em></div>' + ideenDatum.map(ideeDatumKarte).join('');
+
   /* Vorsorge: der nächste Termin */
   const vs = naechsteVorsorge();
   if (vs) h += '<div class="sec">Nächste Vorsorge</div>' + vorsorgeKarte(vs);
@@ -301,6 +331,12 @@ function renderHome() {
       toast(name + ' abgehakt', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
     } else toast(name + ' wieder offen', 'Rückgängig', () => { umschalten.zurueck(); renderHome(); });
   }));
+  document.querySelectorAll('[data-idee-abh]').forEach(c => c.querySelector('.rund').addEventListener('click', () => {
+    const x = state.ideen.find(y => y.id === c.dataset.ideeAbh);
+    if (!x) return;
+    x.erledigt = true; save(); renderHome();
+    toast('Idee abgehakt', 'Rückgängig', () => { x.erledigt = false; save(); renderHome(); });
+  }));
   bindVorsorge();
   document.querySelectorAll('[data-tag]').forEach(c => c.addEventListener('click', () => tagSheet(c.dataset.tag)));
   $('#neueErinnerung').addEventListener('click', () => erinnerungSheet(iso(heute())));
@@ -316,6 +352,7 @@ function renderKalender() {
   const monatNr = monatsListe().find(x => x.d.getFullYear() === jahr && x.d.getMonth() === mon);
   const erinnerungTage = new Set([...state.erinnerungen, ...state.meilensteine].map(e => e.datum));
   const terminTage = new Set(Object.values(state.vorsorge).map(e => e.termin).filter(Boolean));
+  const ideenTage = new Set(ideenMitDatum().map(i => i.bis));
   const namen = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
   let h = '<div class="kopf"><button class="btn small" id="calZurueck" aria-label="Vormonat">‹</button>' +
@@ -342,10 +379,11 @@ function renderKalender() {
     }
     if (terminTage.has(k)) marks += '<i class="mk arzt" title="Vorsorgetermin"></i>';
     if (erinnerungTage.has(k)) marks += '<i class="mk erin" title="Erinnerung"></i>';
+    if (ideenTage.has(k)) marks += '<i class="mk idee" title="Idee mit Datum"></i>';
     h += '<button class="tag-zelle' + (istHeute ? ' heute' : '') + '" data-tag="' + k + '"><span>' + day + '</span><span class="marks">' + marks + '</span></button>';
   }
   h += '</div>';
-  h += '<p class="legende"><i class="mk mv ok"></i> Monatsvideo gemacht <i class="mk mv"></i> offen · <i class="mk wo ok"></i> Foto gemacht <i class="mk wo over"></i> fehlt · <i class="mk erin"></i> Erinnerung · <i class="mk arzt"></i> Vorsorge</p>';
+  h += '<p class="legende"><i class="mk mv ok"></i> Monatsvideo gemacht <i class="mk mv"></i> offen · <i class="mk wo ok"></i> Foto gemacht <i class="mk wo over"></i> fehlt · <i class="mk erin"></i> Erinnerung · <i class="mk arzt"></i> Vorsorge · <i class="mk idee"></i> Idee</p>';
 
   /* Rückblick: die letzten 12 Monate mit Stand des Monatsvideos (nur Haken, keine Medien) */
   h += '<div class="sec">Rückblick</div>';
@@ -373,11 +411,12 @@ function tagSheet(k) {
   if (d.getDay() === 0 && GEBURT && d >= GEBURT) zeilen.push(abhakZeile('woche', 0, wocheErledigt(d), 'Foto dieser Woche'));
   const termine = vorsorgeListe().filter(v => eintrag(v.id).termin === k).map(vorsorgeKarte).join('');
   const erste = state.meilensteine.filter(m => m.datum === k).map(m => '<div class="card"><div class="cbody"><div class="ct">' + esc(m.titel) + '</div><div class="cm">Meilenstein</div></div></div>').join('');
+  const ideenHeute = state.ideen.filter(i => i.bis === k && !i.erledigt).map(i => '<div class="card"><div class="cbody"><div class="ct">Idee: ' + esc(i.titel) + '</div><div class="cm">Gewünscht bis ' + esc(fmtBis(i.bis)) + '</div></div><button class="btn small primary" data-ideeabh="' + i.id + '">abhaken</button></div>').join('');
   const eintraege = state.erinnerungen.filter(e => e.datum === k);
   const erin = eintraege.map(e => '<div class="card"><div class="cbody"><div class="ct">' + esc(e.text) + '</div></div><button class="x" data-del="' + e.id + '" aria-label="Löschen">×</button></div>').join('');
   openSheet(
     '<h2>' + WOCHENTAGE[d.getDay()] + ', ' + deDate(k) + '</h2>' +
-    zeilen.join('') + termine + erste +
+    zeilen.join('') + ideenHeute + termine + erste +
     '<div class="sec">Erinnerungen</div>' + (erin || '<p class="hint">Keine an diesem Tag.</p>') +
     '<button class="btn primary" id="tagErin">Erinnerung an diesen Tag</button>' +
     '<button class="btn" id="tagZu">Schließen</button>',
@@ -393,6 +432,11 @@ function tagSheet(k) {
         state.erinnerungen = state.erinnerungen.filter(e => e.id !== weg.id);
         save(); closeSheet(); go(tab);
         toast('Erinnerung gelöscht', 'Rückgängig', () => { state.erinnerungen.push(weg); save(); go(tab); });
+      }));
+      document.querySelectorAll('[data-ideeabh]').forEach(b => b.addEventListener('click', () => {
+        const x = state.ideen.find(y => y.id === b.dataset.ideeabh);
+        if (x) { x.erledigt = true; save(); }
+        closeSheet(); go(tab); toast('Idee abgehakt');
       }));
       bindVorsorge();
       $('#tagErin').onclick = () => erinnerungSheet(k);

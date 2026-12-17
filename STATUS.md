@@ -2,7 +2,8 @@
 
 ## Stand 17.12.2026
 - Ideen: neues Feld „Gewünscht bis (Foto machen oder haben)“ (optionales Datum). Wird auf der Idee-Karte als „Gewünscht bis … “ angezeigt.
-- Service Worker v13.
+- Ideen mit Datum wirken wie Termine: Startseite (Abschnitt „Ideen mit Datum“, abhakbar), Kalender (Markierung „Idee“, Tag antippen zum Abhaken), Vorwarnung-Pop-up in 3/5/7 Tagen.
+- Service Worker v14.
 - Offen: Test auf dem Handy.
 
 ## Stand 09.12.2026
