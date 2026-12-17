@@ -44,3 +44,7 @@
 - Bewusst ohne Altersangaben bei den Meilensteinen. Warum: Vergleichswerte verunsichern und ersetzen keinen Arzt.
 - Erledigt: Repo und Veröffentlichung (live), Neuigkeiten-Fenster. Service Worker v11.
 - Offen: Push-Erinnerung (ersetzt durch Handy-Kalender, solange Julius nichts anderes sagt), Test auf dem iPhone.
+
+## Optik-Runde 2, 17. Dezember 2026
+- Blau statt Gold, auch Symbol und Kopfbild. Warum: Gelb-Orange gefällt nicht, Blau passt zum Nachtblau der App.
+- Dunkelmodus: Rahmen „jetzt“ wieder sichtbar, Datumsfelder hell. Warum: `--shadow:none` machte die ganze Schattenliste ungültig, `color-scheme` fehlte.

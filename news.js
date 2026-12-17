@@ -1,12 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-17-wachsen';
+  const NEWS_ID = '2026-12-17-blau';
   const TITLE = 'Neu in der Anouk-App';
   const NEWS = [
-    ['Vorsorge und Impfungen:', 'Im neuen Bereich „Wachsen“ stehen alle U-Untersuchungen und Impftermine, ausgerechnet aus dem Geburtstag. Termin eintragen, abhaken und in den Handy-Kalender legen.'],
-    ['Meilensteine:', 'Erster Zahn, erste Schritte, erstes Wort: mit Datum festhalten, das Alter rechnet die App dazu.'],
-    ['Im Kalender sichtbar:', 'Vorsorgetermine und Meilensteine tauchen auch im Kalender auf, der nächste Termin auf der Startseite.'],
+    ['Ruhigeres Blau:', 'Das Gelb ist weg, App und Symbol sind jetzt durchgehend blau.'],
+    ['Abends besser lesbar:', 'Im Dunkelmodus siehst du wieder, was gerade dran ist, und die Datumsfelder sind hell genug.'],
   ];
   const KEY = 'anouk.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

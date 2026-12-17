@@ -1,14 +1,15 @@
 :root{
   --bg:#f5f3ef;--card:#fff;--text:#1d2a35;--muted:#5c6873;--line:#e4e0d8;
-  --accent:#2b3a4a;--accent-t:#fff;--gold:#c98a2e;--gold-bg:#fbf0dc;
+  --accent:#2b3a4a;--accent-t:#fff;--gold:#4a76b8;--gold-bg:#e4ecf7;
   --red:#c2453d;--green:#2f8a5b;--green-bg:#e4f3ea;
   --shadow:0 1px 2px rgba(40,30,20,.06),0 4px 14px rgba(40,30,20,.06);
   --tab:64px;--safe:env(safe-area-inset-bottom,0px);
 }
 @media(prefers-color-scheme:dark){:root{
   --bg:#15171a;--card:#1f2327;--text:#eceae5;--muted:#9aa3ab;--line:#2d3339;
-  --accent:#c9d6e3;--accent-t:#14191f;--gold:#e8b25e;--gold-bg:#3a2e18;
-  --red:#ff7a70;--green:#5fcf92;--green-bg:#183424;--shadow:none}}
+  --accent:#c9d6e3;--accent-t:#14191f;--gold:#a3c2ee;--gold-bg:#22324a;
+  --red:#ff7a70;--green:#5fcf92;--green-bg:#183424;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+html{color-scheme:light dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
@@ -147,14 +148,14 @@ details.jahr summary::-webkit-details-marker{display:none}
 .ausblend input{width:auto;margin:0}
 
 /* Hinweis bei Frist morgen/heute */
-.banner{background:#fff3d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.4}
+.banner{background:#e4ecf7;color:#23405f;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.4}
 
 /* ---------- Gestaltung & Bewegung (9. Dezember 2026) ---------- */
 /* Alterskarte als Blickfang im Stil des Titelbilds */
 .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#2b3a4a,#4a5f74);color:#fff;padding:20px 20px 18px;box-shadow:0 10px 24px -14px rgba(43,58,74,.8)}
 .hero .small{color:rgba(255,255,255,.78)}
-.hero::after{content:"";position:absolute;right:-26px;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;border:3px solid #e8b25e;opacity:.85;box-shadow:inset 0 0 0 34px rgba(232,178,94,.08)}
-.hero::before{content:"";position:absolute;right:25px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#e8b25e}
+.hero::after{content:"";position:absolute;right:-26px;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;border:3px solid #a3c2ee;opacity:.85;box-shadow:inset 0 0 0 34px rgba(163,194,238,.08)}
+.hero::before{content:"";position:absolute;right:25px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#a3c2ee}
 .hero .big,.hero .small{position:relative;z-index:1;max-width:calc(100% - 110px)}
 .sec em{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--line);color:var(--text);font-size:12px;letter-spacing:0;vertical-align:1px}
 
@@ -167,7 +168,7 @@ details.jahr summary::-webkit-details-marker{display:none}
 .x{flex:none;width:44px;height:44px;border-radius:50%;color:var(--muted);font-size:22px;line-height:1}
 .x:active{background:var(--bg)}
 .themen button{min-width:32px;min-height:32px}
-@media(prefers-color-scheme:dark){.pill.warn{background:color-mix(in srgb,var(--red) 18%,transparent)}.banner{background:var(--gold-bg);color:#f6dfb4}}
+@media(prefers-color-scheme:dark){.pill.warn{background:color-mix(in srgb,var(--red) 18%,transparent)}.banner{background:var(--gold-bg);color:#d3e2f8}}
 
 /* Tabbar: aktiver Reiter mit Hintergrund-Pille */
 .tabbar .ti{display:grid;place-items:center;padding:4px 16px;border-radius:999px;transition:background-color .25s ease-out,transform .15s ease-out}
