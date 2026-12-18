@@ -1,5 +1,16 @@
 # Status: Anouk-App
 
+## Stand 18.12.2026: Essen-Tagebuch (0 bis 3 Jahre)
+- Neuer Tab „Essen“ (`essen.js`): Mahlzeit mit Datum, Uhrzeit, Art und Lebensmitteln mit Gramm eintragen. Unbekannte Namen zählen mit 0 und werden angezeigt.
+- Schätzung: Kalorien, Eiweiß, Eisen, Calcium, Vitamin C, Zink je Mahlzeit, Schnitt der letzten drei Tage mit Einträgen gegen den Richtwert je Alter (laut Geburtstag).
+- Hinweise: Lücken bei Eisen, Calcium, Vitamin C, Zink; Vitamin-C-Tipp zum Eisen; Vitamin D immer über die Kinderärztin; Warnung Honig und Kuhmilch-Getränk unter einem Jahr; Hinweis Muttermilch nicht gerechnet.
+- Daten im Feld `essen` (liegt im Abgleich mit der Cloud), kein Fotoupload.
+- Lebensmittel: rund 60 Grundlebensmittel und Kindergerichte, nicht 1000. Grund: 1000 Werte lassen sich ohne Quelle nicht seriös prüfen. Unbekanntes lässt sich frei eintragen.
+- Richtwerte und Zielwerte sind aus dem Gedächtnis gerundet und noch nicht gegen die Originalquellen (DGE/D-A-CH, BLS) geprüft. Julius prüft die Quellen später.
+- Service Worker v18.
+- Geprüft: Syntax, Rechenlogik mit Testdaten, App lädt mit Tab „Essen“. Nicht geprüft: Eintragen im Browser hinter dem Login.
+- Offen: Repo privat stellen? Die GitHub-Pages-Seite läuft nur bei öffentlichem Repo (Free-Plan), sonst ist die App weg. Julius entscheidet.
+
 ## Stand 17.12.2026
 - Ideen: neues Feld „Gewünscht bis (Foto machen oder haben)“ (optionales Datum). Wird auf der Idee-Karte als „Gewünscht bis … “ angezeigt.
 - Ideen mit Datum wirken wie Termine: Startseite (Abschnitt „Ideen mit Datum“, abhakbar), Kalender (Markierung „Idee“, Tag antippen zum Abhaken), Vorwarnung-Pop-up in 3/5/7 Tagen.
