@@ -65,3 +65,6 @@
 ## Optik-Runde 2, 17. Dezember 2026
 - Blau statt Gold, auch Symbol und Kopfbild. Warum: Gelb-Orange gefällt nicht, Blau passt zum Nachtblau der App.
 - Dunkelmodus: Rahmen „jetzt“ wieder sichtbar, Datumsfelder hell. Warum: `--shadow:none` machte die ganze Schattenliste ungültig, `color-scheme` fehlte.
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
