@@ -68,3 +68,14 @@
 
 ## 21.12.2026 Feinschliff-Durchgang
 - Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
+
+## 22.12.2026 Tiefe Prüfung (v21)
+Behoben (Warum: echte Fehler beim Durchlesen und Testen):
+- Haken „Erledigte ausblenden“ und „umgesetzt“ waren unsichtbar (Feld-Regel im CSS).
+- Nach dem Öffnen einer Mahlzeit warf jede Eingabe in anderen Fenstern einen Fehler.
+- Lebenstag zählte einen Tag zu wenig; Alter/Monatstag bei Geburt am 29. bis 31. falsch.
+- Lebensmittel klein geschrieben zählten mit 0; Namen wie „toString“ brachen die Seite.
+- Werte aus Abgleich/Backup (Gramm, IDs, Datum) liefen ungeschützt ins HTML; kaputte Einträge stoppten die App; eine fremde JSON-Datei ersetzte alle Daten.
+- Doppeltippen auf Speichern legte doppelt an; die Vorwarnung konnte offene Eingaben überschreiben; Kalender lief bei 320 px über.
+Ergänzt: „Heute nochmal so gegessen“, Mahlzeit nach Uhrzeit, alle Erinnerungen aufklappbar, Rückblick antippbar, „Zurück zu heute“, Links ohne https://.
+Offen: Test am iPhone; Richtwerte beim Essen noch nicht gegen die Quellen geprüft.
