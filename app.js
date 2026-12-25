@@ -305,7 +305,7 @@ function renderHome() {
     else { pill = 'noch ' + left + (left === 1 ? ' Tag' : ' Tage'); klasse = left <= state.vorwarnTage ? 's-soon' : ''; }
     h += karteAbhaken({ typ: 'monat', klasse: klasse, ok, label: 'Monatsvideo', titel: 'Monatsvideo aufnehmen', untertitel: unter, pill, pillKlasse: ok ? 'ok' : (klasse === 's-over' ? 'warn' : '') });
   } else {
-    h += '<p class="hint">Alle Monatsvideos bis hierher sind abgehakt.</p>';
+    h += '<p class="hint">' + (GEBURT ? 'Alle Monatsvideos bis hierher sind abgehakt.' : 'Mit dem Geburtstag unter Mehr erscheint hier das Monatsvideo.') + '</p>';
   }
 
   /* Gesichts-Foto */
