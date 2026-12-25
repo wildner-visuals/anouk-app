@@ -1,5 +1,6 @@
-## 25.12.2026: Optik-Prüfrunde (v27)
+## 25.12.2026: Optik-Prüfrunde (v28)
 - Untere Leiste passt wieder in die Handybreite. Warum: sechs Knöpfe waren zusammen breiter als der Schirm, „Start“ und „Mehr“ standen am Rand über.
+- Kalender-Legende bricht nur noch zwischen den Einträgen um. Warum: Farbpunkt und Wort standen in verschiedenen Zeilen.
 - Geprüft am Mac in Handybreite mit nachgebauter Statusleiste, ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
 
 ## 24.12.2026 nachts: Fehlerbehebung (v26)
