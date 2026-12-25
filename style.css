@@ -86,6 +86,8 @@ details.jahr summary::-webkit-details-marker{display:none}
 .themen{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .themen span{background:var(--bg);border-radius:14px;padding:6px 8px 6px 12px;font-size:14px}
 .themen button{color:var(--muted);margin-left:6px;font-size:16px}
+/* Lange Themennamen ohne Leerzeichen bleiben in der Karte */
+.themen span{max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center}
 
 /* Sheet */
 #sheet{position:fixed;inset:0;z-index:50;display:none}
