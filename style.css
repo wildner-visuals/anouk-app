@@ -272,3 +272,6 @@ button:active:not(:disabled) { scale: .97; }
 .panel .sub{display:inline-block;margin:4px 2px 0 0;padding:4px 10px;border-radius:10px;background:var(--bg);color:var(--text);white-space:nowrap}
 .panel.warnung{border-left:5px solid var(--red)}
 .panel.warnung p{margin:0;color:var(--text)}
+
+/* Lange Themennamen ohne Leerzeichen bleiben in der Karte */
+.themen span{max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center}
