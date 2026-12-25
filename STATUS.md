@@ -1,3 +1,7 @@
+## 25.12.2026: Optik-Prüfrunde (v27)
+- Untere Leiste passt wieder in die Handybreite. Warum: sechs Knöpfe waren zusammen breiter als der Schirm, „Start“ und „Mehr“ standen am Rand über.
+- Geprüft am Mac in Handybreite mit nachgebauter Statusleiste, ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 24.12.2026 nachts: Fehlerbehebung (v26)
 - Seite „Essen“ stürzt ab 4 Jahren nicht mehr ab, Honig-Warnung auch klein geschrieben, Hinweis bei fehlender Menge, Frist-Warnung trotz verpasstem Vormonat, Meldung bei vollem Speicher. Warum: Absturz und stille Verluste. Gleich in Mein-Baby.
 - Geprüft am Mac mit erfundenen Daten. Nicht geprüft: iPhone, angemeldet mit echten Daten.
