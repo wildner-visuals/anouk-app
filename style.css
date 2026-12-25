@@ -263,3 +263,12 @@ button:active:not(:disabled) { scale: .97; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.07); } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* Essen: Balken, Nährwerte und Warnung */
+.balken{display:grid;grid-template-columns:76px 1fr 46px;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.balken>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--gold)}
+.panel .sub{display:inline-block;margin:4px 2px 0 0;padding:4px 10px;border-radius:10px;background:var(--bg);color:var(--text);white-space:nowrap}
+.panel.warnung{border-left:5px solid var(--red)}
+.panel.warnung p{margin:0;color:var(--text)}
