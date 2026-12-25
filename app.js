@@ -422,7 +422,7 @@ function renderKalender() {
   const rueck = monatsListe().filter(x => x.d <= t).reverse().slice(0, 12);
   h += rueck.length ? rueck.map(x => {
     const ok = monatErledigt(x), v = state.monate[monatKey(x.d)];
-    return '<div class="card' + (ok ? ' done' : '') + '" data-tag="' + iso(x.d) + '"><div class="cbody"><div class="ct">Monat ' + x.n + ' · ' + kurzDatum(x.d) + ' ' + x.d.getFullYear() + '</div>' +
+    return '<div class="card' + (ok ? ' done' : '') + '" data-tag="' + iso(x.d) + '"><div class="cbody"><div class="ct">Monat ' + x.n + ' · ' + kurzDatum(x.d) + x.d.getFullYear() + '</div>' +
       '<div class="cm">' + (ok ? 'Video gemacht' + (v && v.datum ? ' am ' + esc(deDate(v.datum)) : '') : 'Video fehlt') + '</div></div>' +
       '<span class="pill ' + (ok ? 'ok' : '') + '">' + (ok ? 'gemacht' : 'offen') + '</span></div>';
   }).join('') : '<p class="hint">Mit dem Geburtstag unter Mehr erscheint hier der Rückblick.</p>';
