@@ -275,3 +275,5 @@ button:active:not(:disabled) { scale: .97; }
 
 /* Lange Themennamen ohne Leerzeichen bleiben in der Karte */
 .themen span{max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center}
+
+.hero .big{text-wrap:balance}
