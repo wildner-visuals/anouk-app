@@ -1,3 +1,9 @@
+## 29.12.2026: Design-Runde (v30)
+- Start zeigt oben „x Sachen offen“ mit Namen, sonst „Alles festgehalten“ mit gezeichnetem Haken; beim Abhaken fliegt ein Punkt dorthin. Warum: Offenes sofort sehen, Geschafftes feiern.
+- Bunte Kartenkanten weg, das Schild sagt es in Worten. Warum: ruhiger und auch ohne Farbe verständlich.
+- Speichern zeigt Ring und Haken; leere Ideen führen zu den Vorlagen; Themen laufen am Rand weich aus. `feinschliff.js` und Link-Vorschau eingebaut. Gleich in Mein-Baby.
+- Geprüft am Mac (390 px, hell und dunkel, erfundene Daten, ohne Netz). Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 25.12.2026: Optik-Prüfrunde (v28)
 - Untere Leiste passt wieder in die Handybreite. Warum: sechs Knöpfe waren zusammen breiter als der Schirm, „Start“ und „Mehr“ standen am Rand über.
 - Kalender-Legende bricht nur noch zwischen den Einträgen um. Warum: Farbpunkt und Wort standen in verschiedenen Zeilen.
