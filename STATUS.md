@@ -4,6 +4,9 @@
 - Speichern zeigt Ring und Haken; leere Ideen führen zu den Vorlagen; Themen laufen am Rand weich aus. `feinschliff.js` und Link-Vorschau eingebaut. Gleich in Mein-Baby.
 - Geprüft am Mac (390 px, hell und dunkel, erfundene Daten, ohne Netz). Nicht geprüft: iPhone, angemeldet mit echten Daten.
 
+## 01.01.2027: Hintergrund flüssiger
+- `szene.js`: keine Pause mehr beim Scrollen, Lichtverläufe vorgezeichnet. Warum: Julius fand, die Animation stockt. Nicht am iPhone geprüft.
+
 ## 25.12.2026: Optik-Prüfrunde (v28)
 - Untere Leiste passt wieder in die Handybreite. Warum: sechs Knöpfe waren zusammen breiter als der Schirm, „Start“ und „Mehr“ standen am Rand über.
 - Kalender-Legende bricht nur noch zwischen den Einträgen um. Warum: Farbpunkt und Wort standen in verschiedenen Zeilen.
